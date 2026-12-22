@@ -3795,7 +3795,7 @@ async function createPixiSlot({sprites,glows,strips,positions,bounds,settings,he
   const meshes=[],motionBlurs=[],reelBackgrounds=[];
   for(let col=0;col<3;col++){
     const group=new P.Container(),mask=polygon(col);app.stage.addChild(group,mask);group.mask=mask;
-    const paper=new P.Graphics().rect(0,0,width,height).fill(0xf5e5ce);group.addChild(paper);reelBackgrounds.push(paper);
+    const paper=new P.Graphics().rect(0,0,width,height).fill(0x211f2d);group.addChild(paper);reelBackgrounds.push(paper);
     const symbols=new P.Container();group.addChild(symbols);
     const blur=new P.BlurFilter({strengthX:0,strengthY:0,quality:1,resolution:1});blur.enabled=false;symbols.filters=[blur];motionBlurs.push(blur);
     const edge=bounds(col,0),middle=bounds(col,height/2),filterLeft=Math.min(edge[0],middle[0])-12;symbols.filterArea=new P.Rectangle(filterLeft,0,Math.max(edge[1],middle[1])-filterLeft+12,height);
@@ -4844,10 +4844,10 @@ globalThis.SPACE_FLIGHT_WINDOW={"window":"M235.00 32.62L236.00 32.47L237.00 32.2
 
 // F_1-only background controls; symbol textures and all lighting settings stay intact.
 (()=>{
- const fallback='#f5e5ce',key='space-jackpot-F_1-reel-bg-v1',valid=value=>/^#[0-9a-f]{6}$/i.test(value);let color=fallback;
+ const fallback='#211f2d',key='space-jackpot-F_1-final-reel-bg-211f2d-v1',valid=value=>/^#[0-9a-f]{6}$/i.test(value);let color=fallback;
  try{const saved=localStorage.getItem(key);if(valid(saved))color=saved.toLowerCase()}catch{}
  const picker=document.createElement('details');picker.className='reel-bg-picker';picker.innerHTML='<summary>릴 배경색</summary><div class="reel-bg-popover"><strong>릴 배경색</strong><div class="reel-bg-presets"></div><label class="reel-bg-custom">색상 직접 선택 <input type="color" aria-label="릴 배경색 직접 선택"><output></output></label><button type="button" class="reel-bg-reset">기본색으로</button></div>';
- const presets=[['기본 아이보리',fallback],['펄 그레이','#e1e5e4'],['블루 그레이','#899aa5'],['스틸 블루','#5e7384'],['딥 네이비','#152b40']],input=picker.querySelector('input'),output=picker.querySelector('output'),buttons=[];
+ const presets=[['기본 블랙',fallback],['아이보리','#f5e5ce'],['펄 그레이','#e1e5e4'],['블루 그레이','#899aa5'],['스틸 블루','#5e7384'],['딥 네이비','#152b40']],input=picker.querySelector('input'),output=picker.querySelector('output'),buttons=[];
  for(const[label,value]of presets){const button=document.createElement('button');button.type='button';button.className='reel-bg-preset';button.dataset.color=value;button.innerHTML=`<span style="background:${value}"></span>${label}`;button.addEventListener('click',()=>choose(value));picker.querySelector('.reel-bg-presets').append(button);buttons.push(button)}
  function sync(){input.value=color;output.value=color.toUpperCase();for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.color===color))}
  function apply(){if(typeof pixiSlot!=='undefined'&&pixiSlot?.setReelBackground){pixiSlot.setReelBackground(globalThis.SPACE_ACTIVE_THEME==='robot'?color:fallback);picker.dataset.appliedColor=color;return true}return false}
