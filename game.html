@@ -4819,7 +4819,12 @@ globalThis.SPACE_FLIGHT_WINDOW={"window":"M235.00 32.62L236.00 32.47L237.00 32.2
  // A standalone transparent PNG keeps the title clean over the moving sky.
  async function prepareLogo(){
   const src=globalThis.SPACE_FLIGHT_LOGO_SOURCE??'cockpit-flight-logo.png',im=new Image();im.src=src;await im.decode();
-  const logo=document.createElementNS(ns,'image');logo.classList.add('cockpit-flight-logo');logo.setAttribute('x','582');logo.setAttribute('y','51');logo.setAttribute('width','500');logo.setAttribute('height','166');logo.setAttribute('href',src);group.append(logo);root.style.visibility='visible';root.dataset.skyReady='true';
+  const logo=document.createElementNS(ns,'image');logo.classList.add('cockpit-flight-logo');logo.setAttribute('x','582');logo.setAttribute('y','51');logo.setAttribute('width','500');logo.setAttribute('height','166');logo.setAttribute('href',src);group.append(logo);
+  // Reuse the PNG alpha: the highlight cannot spill onto the sky or cabinet.
+  const defs=root.querySelector('defs'),mask=document.createElementNS(ns,'mask');mask.id='flightLogoAlpha';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('x','582');mask.setAttribute('y','51');mask.setAttribute('width','500');mask.setAttribute('height','166');mask.style.maskType='alpha';mask.append(logo.cloneNode());defs.append(mask);
+  const gradient=document.createElementNS(ns,'linearGradient');gradient.id='flightLogoSheen';gradient.innerHTML='<stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".65"/><stop offset="1" stop-color="white" stop-opacity="0"/>';defs.append(gradient);
+  const sheen=document.createElementNS(ns,'g');sheen.classList.add('flight-logo-sheen');sheen.setAttribute('mask','url(#flightLogoAlpha)');sheen.innerHTML='<path d="M 0 45 H 85 L 25 220 H -60 Z" fill="url(#flightLogoSheen)"><animateTransform attributeName="transform" type="translate" values="530 0;1160 0;1160 0" keyTimes="0;.174;1" dur="5s" repeatCount="indefinite"/></path>';group.append(sheen);
+  root.style.visibility='visible';root.dataset.skyReady='true';
  }
  prepareLogo().catch(error=>console.error('F_1 sky logo failed',error));
  const style=document.createElement('style');style.textContent='.cockpit-space-flight{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:4;pointer-events:none}.machine:not([data-slot-theme="robot"]) .cockpit-space-flight{display:none!important}.machine[data-slot-theme="robot"] .cockpit-logo-sweep{display:none!important}@media(prefers-reduced-motion:reduce){.cockpit-space-flight{display:none!important}}';document.head.append(style);
